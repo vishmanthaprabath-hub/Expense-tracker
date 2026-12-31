@@ -186,6 +186,33 @@
       color: var(--accent);
     }
     .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 4px 0 8px; letter-spacing: 0.5px; }
+
+    /* Custom dismissible modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .modal-msg { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions > button { margin-top: 0; }
   </style>
 </head>
 <body>
@@ -351,6 +378,20 @@
     </section>
   </main>
 
+  <!-- Dismissible Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <p id="modalMsg" class="modal-msg" style="display:none;"></p>
+      <input id="modalInput" style="display:none;" />
+      <select id="modalSelect" style="display:none;"></select>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modalCancel">Cancel</button>
+        <button type="button" class="btn" id="modalConfirm">Save</button>
+      </div>
+    </div>
+  </div>
+
   <nav>
     <button class="active" data-tab="view-add"><span>＋</span>Track</button>
     <button data-tab="view-budgets"><span>◷</span>Budgets</button>
@@ -406,6 +447,7 @@
 
     let state = loadState();
     let currentType = "expense";
+    let activeModalResolver = null;
 
     function loadState() {
       try {
@@ -418,11 +460,80 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    // Modal helper (closes on outside tap, Cancel, or Escape)
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMsg = document.getElementById("modalMsg");
+    const modalInput = document.getElementById("modalInput");
+    const modalSelect = document.getElementById("modalSelect");
+    const modalCancel = document.getElementById("modalCancel");
+    const modalConfirm = document.getElementById("modalConfirm");
+
+    function closeModal(result = null) {
+      modalBackdrop.classList.remove("open");
+      const resolve = activeModalResolver;
+      activeModalResolver = null;
+      if (resolve) resolve(result);
+    }
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal(null);
+    });
+    modalCancel.addEventListener("click", () => closeModal(null));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal(null);
+    });
+
+    function openModal({ title, message = "", input = null, selectOptions = null, confirmText = "Save", danger = false }) {
+      return new Promise((resolve) => {
+        activeModalResolver = resolve;
+        modalTitle.textContent = title;
+        if (message) {
+          modalMsg.textContent = message;
+          modalMsg.style.display = "block";
+        } else {
+          modalMsg.style.display = "none";
+        }
+        if (input) {
+          modalInput.style.display = "block";
+          modalInput.type = input.type || "text";
+          modalInput.inputMode = input.inputMode || "text";
+          modalInput.step = input.step || "";
+          modalInput.placeholder = input.placeholder || "";
+          modalInput.value = input.value ?? "";
+        } else {
+          modalInput.style.display = "none";
+        }
+        if (selectOptions && selectOptions.length) {
+          modalSelect.style.display = "block";
+          modalSelect.innerHTML = "";
+          selectOptions.forEach(opt => modalSelect.add(new Option(opt.label, opt.value)));
+        } else {
+          modalSelect.style.display = "none";
+        }
+        modalConfirm.textContent = confirmText;
+        modalConfirm.className = danger ? "btn-danger" : "btn";
+        modalBackdrop.classList.add("open");
+        setTimeout(() => {
+          if (input) { modalInput.focus(); modalInput.select?.(); }
+          else if (selectOptions?.length) modalSelect.focus();
+        }, 40);
+      });
+    }
+
+    modalConfirm.addEventListener("click", () => {
+      if (modalInput.style.display !== "none") return closeModal(modalInput.value);
+      if (modalSelect.style.display !== "none") return closeModal(modalSelect.value);
+      closeModal(true);
+    });
+    modalInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") modalConfirm.click();
+    });
+
     const monthPicker = document.getElementById("monthPicker");
     monthPicker.value = monthStr();
     document.getElementById("txDate").value = todayStr();
 
-    // Navigation
     document.querySelectorAll("nav button").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
@@ -435,7 +546,6 @@
 
     monthPicker.addEventListener("change", renderAll);
 
-    // Transaction type switch
     document.querySelectorAll(".type-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
@@ -485,13 +595,18 @@
     }
     document.getElementById("txCategory").addEventListener("change", populateTxSubCategories);
 
-    // Save Transaction
-    document.getElementById("saveTxBtn").addEventListener("click", () => {
+    document.getElementById("saveTxBtn").addEventListener("click", async () => {
       const amount = parseFloat(document.getElementById("txAmount").value);
-      if (!amount || amount <= 0) return alert("Enter a valid amount.");
+      if (!amount || amount <= 0) {
+        await openModal({ title: "Invalid Amount", message: "Enter an amount greater than 0.", confirmText: "OK" });
+        return;
+      }
       const accountId = document.getElementById("txAccount").value;
       const toAccountId = document.getElementById("txToAccount").value;
-      if (currentType === "transfer" && accountId === toAccountId) return alert("Choose two different accounts.");
+      if (currentType === "transfer" && accountId === toAccountId) {
+        await openModal({ title: "Same Account", message: "Choose two different accounts for a transfer.", confirmText: "OK" });
+        return;
+      }
       const tx = {
         id: uid(),
         type: currentType,
@@ -565,7 +680,6 @@
       renderAll();
     };
 
-    // Budgets
     function renderBudgets() {
       const mTx = getMonthlyTx().filter(t => t.type === "expense");
       const expCats = state.categories.filter(c => c.type === "expense");
@@ -634,20 +748,24 @@
         : "Set budgets on your sub-categories below.";
     }
 
-    window.editSubBudget = function(catId, subId) {
+    window.editSubBudget = async function(catId, subId) {
       const cat = state.categories.find(c => c.id === catId);
       const sub = cat?.subs.find(s => s.id === subId);
       if (!sub) return;
-      const val = prompt(`Monthly budget for ${cat.name} › ${sub.name}:`, sub.budget || 0);
+      const val = await openModal({
+        title: `Monthly Budget`,
+        message: `${cat.name} › ${sub.name}`,
+        input: { type: "number", inputMode: "decimal", step: "0.01", value: sub.budget || 0, placeholder: "0.00" },
+        confirmText: "Save"
+      });
       if (val === null) return;
       const num = parseFloat(val);
-      if (isNaN(num) || num < 0) return alert("Enter a valid non-negative number.");
+      if (isNaN(num) || num < 0) return;
       sub.budget = num;
       saveState();
       renderAll();
     };
 
-    // Category Manager
     function renderCatManager() {
       const parentSel = document.getElementById("newSubParent");
       const prevP = parentSel.value;
@@ -691,7 +809,7 @@
     document.getElementById("addCatBtn").addEventListener("click", () => {
       const name = document.getElementById("newCatName").value.trim();
       const type = document.getElementById("newCatType").value;
-      if (!name) return alert("Enter a category name.");
+      if (!name) return;
       state.categories.push({ id: uid(), name, type, subs: [] });
       document.getElementById("newCatName").value = "";
       saveState();
@@ -702,7 +820,7 @@
       const catId = document.getElementById("newSubParent").value;
       const name = document.getElementById("newSubName").value.trim();
       const budget = parseFloat(document.getElementById("newSubBudget").value) || 0;
-      if (!catId || !name) return alert("Select a parent category and enter a sub-category name.");
+      if (!catId || !name) return;
       const cat = state.categories.find(c => c.id === catId);
       cat.subs.push({ id: uid(), name, budget: cat.type === "expense" ? budget : 0 });
       document.getElementById("newSubName").value = "";
@@ -711,33 +829,41 @@
       renderAll();
     });
 
-    window.renameCat = (id) => {
+    window.renameCat = async (id) => {
       const c = state.categories.find(x => x.id === id);
-      const n = prompt("Rename category:", c.name);
+      const n = await openModal({ title: "Rename Category", input: { value: c.name }, confirmText: "Save" });
       if (n && n.trim()) { c.name = n.trim(); saveState(); renderAll(); }
     };
-    window.deleteCat = (id) => {
-      if (!confirm("Delete this category and its sub-categories?")) return;
+    window.deleteCat = async (id) => {
+      const ok = await openModal({ title: "Delete Category", message: "Delete this category and its sub-categories?", confirmText: "Delete", danger: true });
+      if (!ok) return;
       state.categories = state.categories.filter(x => x.id !== id);
       saveState();
       renderAll();
     };
-    window.renameSub = (catId, subId) => {
+    window.renameSub = async (catId, subId) => {
       const c = state.categories.find(x => x.id === catId);
       const s = c?.subs.find(x => x.id === subId);
-      const n = prompt("Rename sub-category:", s.name);
+      const n = await openModal({ title: "Rename Sub-Category", input: { value: s.name }, confirmText: "Save" });
       if (n && n.trim()) { s.name = n.trim(); saveState(); renderAll(); }
     };
-    window.moveSub = (catId, subId) => {
+    window.moveSub = async (catId, subId) => {
       const fromCat = state.categories.find(x => x.id === catId);
       const targets = state.categories.filter(x => x.type === fromCat.type && x.id !== catId);
-      if (!targets.length) return alert("Create another category of the same type first.");
-      const menu = targets.map((t, i) => `${i + 1}: ${t.name}`).join("\n");
-      const pick = prompt(`Move to which category?\n${menu}`);
-      const idx = parseInt(pick, 10) - 1;
-      if (isNaN(idx) || !targets[idx]) return;
-      const toCat = targets[idx];
+      if (!targets.length) {
+        await openModal({ title: "No Other Category", message: "Create another category of the same type first.", confirmText: "OK" });
+        return;
+      }
       const subObj = fromCat.subs.find(s => s.id === subId);
+      const targetId = await openModal({
+        title: `Move "${subObj.name}"`,
+        message: "Select destination category:",
+        selectOptions: targets.map(t => ({ label: t.name, value: t.id })),
+        confirmText: "Move"
+      });
+      if (!targetId) return;
+      const toCat = targets.find(t => t.id === targetId);
+      if (!toCat) return;
       fromCat.subs = fromCat.subs.filter(s => s.id !== subId);
       toCat.subs.push(subObj);
       state.transactions.forEach(t => {
@@ -746,15 +872,15 @@
       saveState();
       renderAll();
     };
-    window.deleteSub = (catId, subId) => {
-      if (!confirm("Delete this sub-category?")) return;
+    window.deleteSub = async (catId, subId) => {
+      const ok = await openModal({ title: "Delete Sub-Category", message: "Remove this sub-category?", confirmText: "Delete", danger: true });
+      if (!ok) return;
       const c = state.categories.find(x => x.id === catId);
-      if (c) c.subs = c.subs.filter(x => x.id !== subId);
+      if (c) c.subs = c.subs.filter(s => s.id !== subId);
       saveState();
       renderAll();
     };
 
-    // Accounts
     function renderAccounts() {
       const wrap = document.getElementById("accountList");
       wrap.innerHTML = state.accounts.map(acc => {
@@ -782,22 +908,22 @@
     document.getElementById("addAccBtn").addEventListener("click", () => {
       const name = document.getElementById("newAccName").value.trim();
       const opening = parseFloat(document.getElementById("newAccBal").value) || 0;
-      if (!name) return alert("Enter an account name.");
+      if (!name) return;
       state.accounts.push({ id: uid(), name, opening });
       document.getElementById("newAccName").value = "";
       document.getElementById("newAccBal").value = "";
       saveState();
       renderAll();
     });
-    window.deleteAcc = (id) => {
-      if (state.accounts.length <= 1) return alert("Keep at least one account.");
-      if (!confirm("Delete this account?")) return;
+    window.deleteAcc = async (id) => {
+      if (state.accounts.length <= 1) return;
+      const ok = await openModal({ title: "Delete Account", message: "Delete this account?", confirmText: "Delete", danger: true });
+      if (!ok) return;
       state.accounts = state.accounts.filter(a => a.id !== id);
       saveState();
       renderAll();
     };
 
-    // Backup / Export
     function download(filename, content, type) {
       const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
@@ -819,26 +945,27 @@
       const csv = rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
       download(`expenses_${todayStr()}.csv`, csv, "text/csv");
     });
-    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.accounts || !parsed.categories || !parsed.transactions) throw new Error("Invalid backup");
           state = parsed;
           saveState();
           renderAll();
-          alert("Backup restored successfully!");
+          await openModal({ title: "Restored", message: "Backup restored successfully.", confirmText: "OK" });
         } catch (err) {
-          alert("Could not read JSON backup file.");
+          await openModal({ title: "Import Failed", message: "Could not read JSON backup file.", confirmText: "OK" });
         }
       };
       reader.readAsText(file);
     });
-    document.getElementById("clearDataBtn").addEventListener("click", () => {
-      if (!confirm("Erase ALL accounts, categories, budgets, and transactions?")) return;
+    document.getElementById("clearDataBtn").addEventListener("click", async () => {
+      const ok = await openModal({ title: "Reset All Data", message: "Erase ALL accounts, categories, budgets, and transactions?", confirmText: "Reset", danger: true });
+      if (!ok) return;
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
       renderAll();
