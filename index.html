@@ -10,8 +10,11 @@
   <style>
     :root {
       --bg: #0f172a;
+      --bg-header: rgba(15,23,42,0.92);
+      --bg-nav: rgba(15,23,42,0.96);
       --card: #1e293b;
       --card-2: #273549;
+      --sub-card: rgba(15,23,42,0.55);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -21,6 +24,27 @@
       --border: rgba(148,163,184,0.18);
       --radius: 14px;
     }
+    body[data-theme="oled"] {
+      --bg: #000000;
+      --bg-header: rgba(0,0,0,0.94);
+      --bg-nav: rgba(0,0,0,0.97);
+      --card: #111114;
+      --card-2: #1c1c21;
+      --sub-card: #09090b;
+      --border: rgba(255,255,255,0.14);
+    }
+    body[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-header: rgba(241,245,249,0.92);
+      --bg-nav: rgba(255,255,255,0.96);
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --sub-card: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --border: rgba(15,23,42,0.12);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -28,13 +52,13 @@
       background: var(--bg);
       color: var(--text);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15,23,42,0.92);
+      background: var(--bg-header);
       backdrop-filter: blur(12px);
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
@@ -51,6 +75,7 @@
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 14px;
+      width: auto;
     }
     main { padding: 14px 16px; max-width: 640px; margin: 0 auto; }
     .tab-view { display: none; }
@@ -63,6 +88,7 @@
       margin-bottom: 12px;
     }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .stat-val { font-size: 16px; font-weight: 700; margin-top: 4px; word-break: break-word; }
     .inc { color: var(--green); }
@@ -79,17 +105,18 @@
       color: var(--text);
       outline: none;
     }
-    input::placeholder { color: #64748b; }
+    input::placeholder { color: var(--muted); opacity: 0.7; }
     .row { display: flex; gap: 8px; align-items: center; }
     .row > * { flex: 1; }
     .btn {
       background: var(--accent);
-      color: #082f49;
+      color: #ffffff;
       font-weight: 700;
       border: none;
       cursor: pointer;
       margin-top: 12px;
     }
+    body:not([data-theme="light"]) .btn { color: #082f49; }
     .btn-secondary {
       background: var(--card-2);
       color: var(--text);
@@ -98,8 +125,8 @@
       cursor: pointer;
     }
     .btn-danger {
-      background: rgba(239,68,68,0.16);
-      color: #fca5a5;
+      background: rgba(239,68,68,0.14);
+      color: var(--red);
       border: 1px solid rgba(239,68,68,0.35);
       font-weight: 600;
       cursor: pointer;
@@ -116,21 +143,34 @@
       font-size: 13px;
     }
     .type-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    body[data-theme="light"] .type-btn.active { color: #ffffff; }
+    .seg-tabs { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px; margin: 8px 0 12px; }
+    .seg-btn {
+      padding: 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .seg-btn.active { background: rgba(56,189,248,0.18); color: var(--accent); border-color: var(--accent); }
     .list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 10px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item:first-child { padding-top: 2px; }
     .item-title { font-weight: 600; font-size: 14px; }
     .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .progress-bg {
       width: 100%;
       height: 8px;
-      background: #0f172a;
+      background: var(--sub-card);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 6px;
@@ -146,36 +186,41 @@
       margin-bottom: 8px;
     }
     .sub-card {
-      background: rgba(15,23,42,0.55);
+      background: var(--sub-card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       margin-top: 8px;
     }
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      background: rgba(15,23,42,0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding-bottom: env(safe-area-inset-bottom);
+    .insight-pill {
+      background: var(--sub-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.4;
     }
-    nav button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 10px 4px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 0;
+    .donut-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .legend { flex: 1; min-width: 170px; }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
     }
-    nav button.active { color: var(--accent); }
-    nav span { display: block; font-size: 18px; margin-bottom: 2px; }
+    .legend-row.selected { background: rgba(56,189,248,0.16); }
+    .legend-row:last-child { border-bottom: none; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+    .trend-chart { width: 100%; height: 185px; display: block; }
+    .bar-track { height: 7px; background: var(--sub-card); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 2px 0 8px; letter-spacing: 0.5px; }
     .badge {
       display: inline-block;
       padding: 2px 7px;
@@ -185,118 +230,118 @@
       background: rgba(56,189,248,0.16);
       color: var(--accent);
     }
-    .section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 4px 0 8px; letter-spacing: 0.5px; }
 
-    /* Custom dismissible modal */
+    /* Bottom Nav: Accounts | Budgets | + | Stats | Settings */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 4px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 2px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 0;
+    }
+    nav button.active { color: var(--accent); }
+    nav span { display: block; font-size: 17px; margin-bottom: 2px; }
+    nav button.nav-add {
+      background: var(--accent);
+      color: #082f49;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      margin: -18px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      padding: 0;
+      box-shadow: 0 6px 20px rgba(56,189,248,0.38);
+      border: 3px solid var(--bg);
+    }
+    body[data-theme="light"] nav button.nav-add { color: #ffffff; }
+
+    /* Dismissible Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.7);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
-    .modal-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .modal-title { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
     .modal-msg { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-actions > button { margin-top: 0; }
+    .acc-group-card { padding: 6px 14px; }
   </style>
 </head>
-<body>
+<body data-theme="dark">
   <header>
-    <h1>Expense Tracker</h1>
+    <h1 id="headerTitle">Accounts</h1>
     <input type="month" id="monthPicker" class="month-picker" />
   </header>
 
   <main>
-    <!-- OVERVIEW / ADD -->
-    <section id="view-add" class="tab-view active">
+    <!-- 1. ACCOUNTS -->
+    <section id="view-accounts" class="tab-view active">
       <div class="card">
         <div class="grid-3">
           <div>
-            <div class="stat-label">Income</div>
-            <div class="stat-val inc" id="sumIncome">0.00</div>
+            <div class="stat-label">Assets</div>
+            <div class="stat-val inc" id="sumAssets">0.00</div>
           </div>
           <div>
-            <div class="stat-label">Expense</div>
-            <div class="stat-val exp" id="sumExpense">0.00</div>
+            <div class="stat-label">Credit Debt</div>
+            <div class="stat-val exp" id="sumDebt">0.00</div>
           </div>
           <div>
-            <div class="stat-label">Net</div>
-            <div class="stat-val neu" id="sumNet">0.00</div>
+            <div class="stat-label">Net Worth</div>
+            <div class="stat-val neu" id="sumNetWorth">0.00</div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-title">New Transaction</div>
-        <div class="type-tabs">
-          <button type="button" class="type-btn active" data-type="expense">Expense</button>
-          <button type="button" class="type-btn" data-type="income">Income</button>
-          <button type="button" class="type-btn" data-type="transfer">Transfer</button>
-        </div>
-
-        <label for="txAmount">Amount</label>
-        <input id="txAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-
-        <div class="row">
-          <div>
-            <label for="txAccount">Account</label>
-            <select id="txAccount"></select>
-          </div>
-          <div id="toAccountWrap" style="display:none;">
-            <label for="txToAccount">To Account</label>
-            <select id="txToAccount"></select>
-          </div>
-        </div>
-
-        <div id="catFields">
-          <div class="row">
-            <div>
-              <label for="txCategory">Category</label>
-              <select id="txCategory"></select>
-            </div>
-            <div>
-              <label for="txSubCategory">Sub-Category</label>
-              <select id="txSubCategory"></select>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="txDate">Date</label>
-            <input id="txDate" type="date" />
-          </div>
-          <div>
-            <label for="txNote">Note</label>
-            <input id="txNote" type="text" placeholder="Optional note" />
-          </div>
-        </div>
-
-        <button class="btn" id="saveTxBtn">Save Transaction</button>
-      </div>
+      <!-- Separated account groups (no header titles shown) -->
+      <div id="groupedAccountsContainer"></div>
 
       <div class="card">
-        <div class="section-title">Recent Transactions (Selected Month)</div>
+        <div class="section-title">Recent Transactions</div>
         <div id="txList"></div>
       </div>
     </section>
 
-    <!-- BUDGETS -->
+    <!-- 2. BUDGETS (Overview Only) -->
     <section id="view-budgets" class="tab-view">
       <div class="card">
         <div class="row" style="justify-content:space-between; align-items:flex-end;">
@@ -305,61 +350,131 @@
             <div class="stat-val" id="totalBudgetVal">0.00</div>
           </div>
           <div style="text-align:right;">
-            <div class="stat-label">Budgeted Spent</div>
+            <div class="stat-label">Spent</div>
             <div class="stat-val exp" id="totalBudgetSpent">0.00</div>
           </div>
         </div>
         <div class="progress-bg"><div class="progress-fill" id="totalBudgetBar" style="width:0%; background:var(--green);"></div></div>
         <div class="item-sub" id="totalBudgetRem" style="margin-top:6px;"></div>
       </div>
-      <div id="budgetList"></div>
+      <div id="budgetOverviewList"></div>
     </section>
 
-    <!-- CATEGORIES & SUB-CATEGORIES -->
-    <section id="view-cats" class="tab-view">
+    <!-- 3. STATS (Interactive Reports & Insights) -->
+    <section id="view-stats" class="tab-view">
       <div class="card">
-        <div class="section-title">Add Parent Category</div>
+        <div class="section-title">Insights</div>
+        <div class="grid-3">
+          <div>
+            <div class="stat-label">Income</div>
+            <div class="stat-val inc" id="statIncome">0.00</div>
+          </div>
+          <div>
+            <div class="stat-label">Expense</div>
+            <div class="stat-val exp" id="statExpense">0.00</div>
+          </div>
+          <div>
+            <div class="stat-label">Savings</div>
+            <div class="stat-val neu" id="statSavingsRate">0%</div>
+          </div>
+        </div>
+        <div id="insightsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">6-Month Income vs. Expense</div>
+        <div class="item-sub" style="margin-bottom:8px;">
+          <span style="color:var(--green);">■ Income</span> &nbsp;
+          <span style="color:var(--red);">■ Expense</span> &nbsp;
+          <span style="color:var(--accent);">● Net</span>
+        </div>
+        <svg id="trendSvg" class="trend-chart" viewBox="0 0 360 185"></svg>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Interactive Breakdown</div>
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn active" data-flow="expense">Expenses</button>
+          <button type="button" class="seg-btn" data-flow="income">Income</button>
+        </div>
+        <div class="seg-tabs" style="margin-top:-4px;">
+          <button type="button" class="seg-btn active" data-breakdown="category">By Category</button>
+          <button type="button" class="seg-btn" data-breakdown="sub">By Sub-Category</button>
+        </div>
+        <div class="donut-wrap">
+          <svg id="donutSvg" width="136" height="136" viewBox="0 0 136 136"></svg>
+          <div id="donutLegend" class="legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Day-of-Week Spending Pattern</div>
+        <div id="dowChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Top Expenses This Month</div>
+        <div id="topExpensesList"></div>
+      </div>
+    </section>
+
+    <!-- 4. SETTINGS (All Configurations) -->
+    <section id="view-settings" class="tab-view">
+      <div class="card">
+        <div class="section-title">Appearance & Currency</div>
         <div class="row">
-          <input id="newCatName" type="text" placeholder="e.g. Food, Transport, Bills" />
+          <div>
+            <label for="themeSelect" style="margin-top:0;">Theme</label>
+            <select id="themeSelect">
+              <option value="dark">Dark Slate</option>
+              <option value="oled">Midnight OLED</option>
+              <option value="light">Light Clean</option>
+            </select>
+          </div>
+          <div>
+            <label for="currencyInput" style="margin-top:0;">Currency Label</label>
+            <input id="currencyInput" type="text" maxlength="6" placeholder="AED" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Manage Accounts</div>
+        <div id="settingsAccountList"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="newAccName" type="text" placeholder="Account name" />
+          <select id="newAccType">
+            <option value="cash">Cash</option>
+            <option value="debit">Debit Card</option>
+            <option value="credit">Credit Card</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <input id="newAccBal" type="number" step="0.01" inputmode="decimal" placeholder="Opening balance (0)" style="margin-top:8px;" />
+        <button class="btn" id="addAccBtn">Add Account</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Categories, Sub-Categories & Budgets</div>
+        <div class="row">
+          <input id="newCatName" type="text" placeholder="New parent category" />
           <select id="newCatType" style="max-width:115px;">
             <option value="expense">Expense</option>
             <option value="income">Income</option>
           </select>
         </div>
         <button class="btn" id="addCatBtn">Add Category</button>
-      </div>
 
-      <div class="card">
-        <div class="section-title">Add Sub-Category & Budget</div>
-        <label for="newSubParent">Parent Category</label>
+        <label for="newSubParent">Add Sub-Category To</label>
         <select id="newSubParent"></select>
-        <div class="row">
-          <div>
-            <label for="newSubName">Sub-Category Name</label>
-            <input id="newSubName" type="text" placeholder="e.g. Groceries" />
-          </div>
-          <div>
-            <label for="newSubBudget">Monthly Budget</label>
-            <input id="newSubBudget" type="number" step="0.01" inputmode="decimal" placeholder="0" />
-          </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="newSubName" type="text" placeholder="Sub-category name" />
+          <input id="newSubBudget" type="number" step="0.01" inputmode="decimal" placeholder="Budget" style="max-width:110px;" />
         </div>
         <button class="btn" id="addSubBtn">Add Sub-Category</button>
       </div>
 
       <div id="catManagerList"></div>
-    </section>
-
-    <!-- ACCOUNTS & SETTINGS -->
-    <section id="view-settings" class="tab-view">
-      <div class="card">
-        <div class="section-title">Accounts</div>
-        <div id="accountList"></div>
-        <div class="row" style="margin-top:10px;">
-          <input id="newAccName" type="text" placeholder="New account name" />
-          <input id="newAccBal" type="number" step="0.01" inputmode="decimal" placeholder="Start bal" style="max-width:115px;" />
-        </div>
-        <button class="btn" id="addAccBtn">Add Account</button>
-      </div>
 
       <div class="card">
         <div class="section-title">Backup & Export</div>
@@ -378,7 +493,62 @@
     </section>
   </main>
 
-  <!-- Dismissible Modal -->
+  <!-- + NEW TRANSACTION MODAL -->
+  <div id="txModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 class="modal-title" style="margin:0;">New Transaction</h2>
+        <button type="button" class="btn-secondary btn-sm" id="closeTxModalBtn">Close</button>
+      </div>
+      <div class="type-tabs">
+        <button type="button" class="type-btn active" data-type="expense">Expense</button>
+        <button type="button" class="type-btn" data-type="income">Income</button>
+        <button type="button" class="type-btn" data-type="transfer">Transfer</button>
+      </div>
+
+      <label for="txAmount">Amount</label>
+      <input id="txAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+
+      <div class="row">
+        <div>
+          <label for="txAccount">Account</label>
+          <select id="txAccount"></select>
+        </div>
+        <div id="toAccountWrap" style="display:none;">
+          <label for="txToAccount">To Account</label>
+          <select id="txToAccount"></select>
+        </div>
+      </div>
+
+      <div id="catFields">
+        <div class="row">
+          <div>
+            <label for="txCategory">Category</label>
+            <select id="txCategory"></select>
+          </div>
+          <div>
+            <label for="txSubCategory">Sub-Category</label>
+            <select id="txSubCategory"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="txDate">Date</label>
+          <input id="txDate" type="date" />
+        </div>
+        <div>
+          <label for="txNote">Note</label>
+          <input id="txNote" type="text" placeholder="Optional note" />
+        </div>
+      </div>
+
+      <button class="btn" id="saveTxBtn">Save Transaction</button>
+    </div>
+  </div>
+
+  <!-- GENERIC DISMISSIBLE MODAL -->
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h2 id="modalTitle" class="modal-title"></h2>
@@ -393,24 +563,29 @@
   </div>
 
   <nav>
-    <button class="active" data-tab="view-add"><span>＋</span>Track</button>
+    <button class="active" data-tab="view-accounts"><span>▤</span>Accounts</button>
     <button data-tab="view-budgets"><span>◷</span>Budgets</button>
-    <button data-tab="view-cats"><span>⊞</span>Categories</button>
-    <button data-tab="view-settings"><span>⚙</span>Accounts</button>
+    <button class="nav-add" id="openTxModalBtn" aria-label="New Transaction">＋</button>
+    <button data-tab="view-stats"><span>◔</span>Stats</button>
+    <button data-tab="view-settings"><span>⚙</span>Settings</button>
   </nav>
 
   <script>
     const STORAGE_KEY = "expense_tracker_pwa_v2";
+    const PALETTE = ["#38bdf8","#22c55e","#f59e0b","#a78bfa","#f472b6","#fb7185","#2dd4bf","#facc15"];
+    const ACCOUNT_ORDER = ["cash", "debit", "credit", "other"];
+    const ACCOUNT_TYPE_LABELS = { cash: "Cash", debit: "Debit Card", credit: "Credit Card", other: "Other" };
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const monthStr = () => new Date().toISOString().slice(0, 7);
     const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    const fmt = (n) => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     const defaultState = () => ({
+      settings: { theme: "dark", currency: "" },
       accounts: [
-        { id: "acc_cash", name: "Cash", opening: 0 },
-        { id: "acc_bank", name: "Bank Account", opening: 0 },
-        { id: "acc_card", name: "Card", opening: 0 }
+        { id: "acc_cash", name: "Cash", type: "cash", opening: 0 },
+        { id: "acc_debit", name: "Debit Card", type: "debit", opening: 0 },
+        { id: "acc_credit", name: "Credit Card", type: "credit", opening: 0 },
+        { id: "acc_other", name: "Savings", type: "other", opening: 0 }
       ],
       categories: [
         {
@@ -445,22 +620,53 @@
       transactions: []
     });
 
-    let state = loadState();
-    let currentType = "expense";
-    let activeModalResolver = null;
+    function inferAccType(acc) {
+      if (acc.type && ACCOUNT_ORDER.includes(acc.type)) return acc.type;
+      const n = (acc.name || "").toLowerCase();
+      if (n.includes("cash")) return "cash";
+      if (n.includes("credit")) return "credit";
+      if (n.includes("debit") || n.includes("bank")) return "debit";
+      return "other";
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          parsed.settings = parsed.settings || { theme: "dark", currency: "" };
+          parsed.accounts = (parsed.accounts || []).map(a => ({ ...a, type: inferAccType(a) }));
+          return parsed;
+        }
       } catch (e) {}
       return defaultState();
     }
+
+    let state = loadState();
+    let currentType = "expense";
+    let statsFlow = "expense";
+    let breakdownMode = "category";
+    let selectedSliceKey = null;
+    let activeModalResolver = null;
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Modal helper (closes on outside tap, Cancel, or Escape)
+    function fmt(n) {
+      const num = Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cur = (state.settings?.currency || "").trim();
+      return cur ? `${cur} ${num}` : num;
+    }
+
+    function applyTheme() {
+      const theme = state.settings?.theme || "dark";
+      document.body.dataset.theme = theme;
+      document.getElementById("themeSelect").value = theme;
+      document.getElementById("currencyInput").value = state.settings?.currency || "";
+    }
+
+    // Generic modal helper
     const modalBackdrop = document.getElementById("modalBackdrop");
     const modalTitle = document.getElementById("modalTitle");
     const modalMsg = document.getElementById("modalMsg");
@@ -475,25 +681,15 @@
       activeModalResolver = null;
       if (resolve) resolve(result);
     }
-
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeModal(null);
-    });
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(null); });
     modalCancel.addEventListener("click", () => closeModal(null));
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal(null);
-    });
 
     function openModal({ title, message = "", input = null, selectOptions = null, confirmText = "Save", danger = false }) {
       return new Promise((resolve) => {
         activeModalResolver = resolve;
         modalTitle.textContent = title;
-        if (message) {
-          modalMsg.textContent = message;
-          modalMsg.style.display = "block";
-        } else {
-          modalMsg.style.display = "none";
-        }
+        modalMsg.textContent = message;
+        modalMsg.style.display = message ? "block" : "none";
         if (input) {
           modalInput.style.display = "block";
           modalInput.type = input.type || "text";
@@ -504,10 +700,11 @@
         } else {
           modalInput.style.display = "none";
         }
-        if (selectOptions && selectOptions.length) {
+        if (selectOptions?.length) {
           modalSelect.style.display = "block";
           modalSelect.innerHTML = "";
           selectOptions.forEach(opt => modalSelect.add(new Option(opt.label, opt.value)));
+          if (selectOptions.some(o => o.selected)) modalSelect.value = selectOptions.find(o => o.selected).value;
         } else {
           modalSelect.style.display = "none";
         }
@@ -520,32 +717,53 @@
         }, 40);
       });
     }
-
     modalConfirm.addEventListener("click", () => {
       if (modalInput.style.display !== "none") return closeModal(modalInput.value);
       if (modalSelect.style.display !== "none") return closeModal(modalSelect.value);
       closeModal(true);
     });
-    modalInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") modalConfirm.click();
+    modalInput.addEventListener("keydown", (e) => { if (e.key === "Enter") modalConfirm.click(); });
+
+    // + Transaction Modal
+    const txModalBackdrop = document.getElementById("txModalBackdrop");
+    function openTxModal() {
+      populateAccounts();
+      populateTxCategories();
+      document.getElementById("txDate").value = todayStr();
+      txModalBackdrop.classList.add("open");
+      setTimeout(() => document.getElementById("txAmount").focus(), 40);
+    }
+    function closeTxModal() { txModalBackdrop.classList.remove("open"); }
+    document.getElementById("openTxModalBtn").addEventListener("click", openTxModal);
+    document.getElementById("closeTxModalBtn").addEventListener("click", closeTxModal);
+    txModalBackdrop.addEventListener("click", (e) => { if (e.target === txModalBackdrop) closeTxModal(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (modalBackdrop.classList.contains("open")) closeModal(null);
+        else if (txModalBackdrop.classList.contains("open")) closeTxModal();
+      }
     });
 
+    // Month & Navigation
     const monthPicker = document.getElementById("monthPicker");
     monthPicker.value = monthStr();
-    document.getElementById("txDate").value = todayStr();
+    monthPicker.addEventListener("change", renderAll);
 
-    document.querySelectorAll("nav button").forEach(btn => {
+    const TITLES = { "view-accounts": "Accounts", "view-budgets": "Budgets", "view-stats": "Stats", "view-settings": "Settings" };
+    document.querySelectorAll("nav button[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("nav button[data-tab]").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
+        const tabId = btn.dataset.tab;
+        document.getElementById(tabId).classList.add("active");
+        document.getElementById("headerTitle").textContent = TITLES[tabId] || "Expenses";
         renderAll();
       });
     });
 
-    monthPicker.addEventListener("change", renderAll);
-
+    // Transaction type tabs
     document.querySelectorAll(".type-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
@@ -556,6 +774,51 @@
         populateTxCategories();
       });
     });
+
+    // Stats toggles
+    document.querySelectorAll(".seg-btn[data-flow]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn[data-flow]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        statsFlow = btn.dataset.flow;
+        selectedSliceKey = null;
+        renderStats();
+      });
+    });
+    document.querySelectorAll(".seg-btn[data-breakdown]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn[data-breakdown]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        breakdownMode = btn.dataset.breakdown;
+        selectedSliceKey = null;
+        renderStats();
+      });
+    });
+
+    // Settings controls
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      state.settings.theme = e.target.value;
+      saveState();
+      applyTheme();
+    });
+    document.getElementById("currencyInput").addEventListener("input", (e) => {
+      state.settings.currency = e.target.value.trim();
+      saveState();
+      renderAll();
+    });
+
+    function getAccountBalance(acc) {
+      let bal = Number(acc.opening || 0);
+      state.transactions.forEach(t => {
+        if (t.type === "income" && t.accountId === acc.id) bal += t.amount;
+        if (t.type === "expense" && t.accountId === acc.id) bal -= t.amount;
+        if (t.type === "transfer") {
+          if (t.accountId === acc.id) bal -= t.amount;
+          if (t.toAccountId === acc.id) bal += t.amount;
+        }
+      });
+      return bal;
+    }
 
     function populateAccounts() {
       const a = document.getElementById("txAccount");
@@ -573,7 +836,6 @@
 
     function populateTxCategories() {
       const catSel = document.getElementById("txCategory");
-      const subSel = document.getElementById("txSubCategory");
       const cats = state.categories.filter(c => c.type === currentType);
       const prevCat = catSel.value;
       catSel.innerHTML = "";
@@ -587,11 +849,8 @@
       const subSel = document.getElementById("txSubCategory");
       subSel.innerHTML = "";
       const cat = state.categories.find(c => c.id === catId);
-      if (cat && cat.subs.length) {
-        cat.subs.forEach(s => subSel.add(new Option(s.name, s.id)));
-      } else {
-        subSel.add(new Option("(No sub-category)", ""));
-      }
+      if (cat?.subs.length) cat.subs.forEach(s => subSel.add(new Option(s.name, s.id)));
+      else subSel.add(new Option("(No sub-category)", ""));
     }
     document.getElementById("txCategory").addEventListener("change", populateTxSubCategories);
 
@@ -607,7 +866,7 @@
         await openModal({ title: "Same Account", message: "Choose two different accounts for a transfer.", confirmText: "OK" });
         return;
       }
-      const tx = {
+      state.transactions.unshift({
         id: uid(),
         type: currentType,
         amount,
@@ -617,39 +876,64 @@
         subCategoryId: currentType === "transfer" ? null : (document.getElementById("txSubCategory").value || null),
         date: document.getElementById("txDate").value || todayStr(),
         note: document.getElementById("txNote").value.trim()
-      };
-      state.transactions.unshift(tx);
+      });
       saveState();
       document.getElementById("txAmount").value = "";
       document.getElementById("txNote").value = "";
+      closeTxModal();
       renderAll();
     });
 
-    function getMonthlyTx() {
-      const m = monthPicker.value;
-      return state.transactions.filter(t => (t.date || "").startsWith(m));
+    function getMonthlyTx(ym = monthPicker.value) {
+      return state.transactions.filter(t => (t.date || "").startsWith(ym));
     }
 
-    function renderOverview() {
-      const mTx = getMonthlyTx();
-      let inc = 0, exp = 0;
-      mTx.forEach(t => {
-        if (t.type === "income") inc += t.amount;
-        if (t.type === "expense") exp += t.amount;
+    // 1. ACCOUNTS TAB (grouped silently by cash, debit, credit, other)
+    function renderAccountsTab() {
+      let assets = 0, debt = 0;
+      const grouped = { cash: [], debit: [], credit: [], other: [] };
+      state.accounts.forEach(acc => {
+        const bal = getAccountBalance(acc);
+        const type = inferAccType(acc);
+        grouped[type].push({ ...acc, bal });
+        if (type === "credit") {
+          if (bal < 0) debt += Math.abs(bal);
+          else assets += bal;
+        } else {
+          if (bal >= 0) assets += bal;
+          else debt += Math.abs(bal);
+        }
       });
-      document.getElementById("sumIncome").textContent = fmt(inc);
-      document.getElementById("sumExpense").textContent = fmt(exp);
-      document.getElementById("sumNet").textContent = fmt(inc - exp);
+      document.getElementById("sumAssets").textContent = fmt(assets);
+      document.getElementById("sumDebt").textContent = fmt(debt);
+      document.getElementById("sumNetWorth").textContent = fmt(assets - debt);
 
+      const container = document.getElementById("groupedAccountsContainer");
+      const groupHtml = ACCOUNT_ORDER.map(type => {
+        const items = grouped[type];
+        if (!items.length) return "";
+        return `<div class="card acc-group-card">
+          ${items.map(acc => {
+            const cls = acc.bal < 0 ? "exp" : (type === "credit" ? "neu" : "inc");
+            return `<div class="list-item">
+              <div class="item-title">${escapeHtml(acc.name)}</div>
+              <div class="${cls}" style="font-weight:700; font-size:15px;">${fmt(acc.bal)}</div>
+            </div>`;
+          }).join("")}
+        </div>`;
+      }).join("");
+      container.innerHTML = groupHtml || `<div class="card"><div class="item-sub">Add accounts in Settings.</div></div>`;
+
+      // Recent Transactions
+      const mTx = getMonthlyTx();
       const list = document.getElementById("txList");
       if (!mTx.length) {
-        list.innerHTML = `<div class="item-sub">No transactions for ${monthPicker.value}.</div>`;
+        list.innerHTML = `<div class="item-sub">No transactions in ${monthPicker.value}. Tap + to add one.</div>`;
         return;
       }
-      list.innerHTML = mTx.slice(0, 40).map(t => {
+      list.innerHTML = mTx.slice(0, 30).map(t => {
         const acc = state.accounts.find(a => a.id === t.accountId)?.name || "Account";
-        let title = "Transfer";
-        let sub = `${t.date} • ${acc}`;
+        let title = "Transfer", sub = `${t.date} • ${acc}`;
         if (t.type === "transfer") {
           const toAcc = state.accounts.find(a => a.id === t.toAccountId)?.name || "Account";
           sub = `${t.date} • ${acc} → ${toAcc}`;
@@ -680,7 +964,8 @@
       renderAll();
     };
 
-    function renderBudgets() {
+    // 2. BUDGETS OVERVIEW TAB (read-only overview)
+    function renderBudgetsOverview() {
       const mTx = getMonthlyTx().filter(t => t.type === "expense");
       const expCats = state.categories.filter(c => c.type === "expense");
       let grandBudget = 0, grandSpent = 0;
@@ -708,34 +993,24 @@
           return `<div class="sub-card">
             <div class="row" style="justify-content:space-between;">
               <div class="item-title">${escapeHtml(sub.name)}</div>
-              <div style="text-align:right; font-size:13px; font-weight:700; color:${sCol};">
-                ${fmt(spent)} / ${fmt(b)}
-              </div>
+              <div style="text-align:right; font-size:13px; font-weight:700; color:${sCol};">${fmt(spent)} / ${fmt(b)}</div>
             </div>
             <div class="progress-bg"><div class="progress-fill" style="width:${sPct}%; background:${sCol};"></div></div>
-            <div class="row" style="margin-top:6px; justify-content:space-between; align-items:center;">
-              <span class="item-sub">${b > 0 ? (rem >= 0 ? `Left: ${fmt(rem)}` : `Over: ${fmt(Math.abs(rem))}`) : "No budget set"}</span>
-              <button class="btn-secondary btn-sm" onclick="editSubBudget('${cat.id}','${sub.id}')">Set Budget</button>
-            </div>
+            <div class="item-sub" style="margin-top:5px;">${b > 0 ? (rem >= 0 ? `Left: ${fmt(rem)}` : `Over: ${fmt(Math.abs(rem))}`) : "No budget set"}</div>
           </div>`;
         }).join("");
 
         return `<div class="card">
           <div class="cat-header">
-            <div>
-              <div class="item-title" style="font-size:16px;">${escapeHtml(cat.name)}</div>
-              <div class="item-sub">Category total</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:700; color:${color};">${fmt(catSpent)} / ${fmt(catBudget)}</div>
-            </div>
+            <div class="item-title" style="font-size:16px;">${escapeHtml(cat.name)}</div>
+            <div style="font-weight:700; color:${color};">${fmt(catSpent)} / ${fmt(catBudget)}</div>
           </div>
           <div class="progress-bg"><div class="progress-fill" style="width:${pct}%; background:${color};"></div></div>
           ${subsHtml || `<div class="item-sub" style="margin-top:8px;">No sub-categories yet.</div>`}
         </div>`;
       }).join("");
 
-      document.getElementById("budgetList").innerHTML = html || `<div class="card"><div class="item-sub">Add expense categories first.</div></div>`;
+      document.getElementById("budgetOverviewList").innerHTML = html || `<div class="card"><div class="item-sub">Configure categories & budgets in Settings.</div></div>`;
       const gPct = grandBudget > 0 ? Math.min(100, (grandSpent / grandBudget) * 100) : 0;
       const gCol = grandSpent > grandBudget ? "var(--red)" : (gPct >= 80 ? "var(--amber)" : "var(--green)");
       document.getElementById("totalBudgetVal").textContent = fmt(grandBudget);
@@ -744,58 +1019,217 @@
       bar.style.width = `${gPct}%`;
       bar.style.background = gCol;
       document.getElementById("totalBudgetRem").textContent = grandBudget > 0
-        ? (grandBudget - grandSpent >= 0 ? `Remaining this month: ${fmt(grandBudget - grandSpent)}` : `Over total budget by: ${fmt(grandSpent - grandBudget)}`)
-        : "Set budgets on your sub-categories below.";
+        ? (grandBudget - grandSpent >= 0 ? `Remaining: ${fmt(grandBudget - grandSpent)}` : `Over budget by: ${fmt(grandSpent - grandBudget)}`)
+        : "Set monthly budgets inside Settings.";
     }
 
-    window.editSubBudget = async function(catId, subId) {
-      const cat = state.categories.find(c => c.id === catId);
-      const sub = cat?.subs.find(s => s.id === subId);
-      if (!sub) return;
-      const val = await openModal({
-        title: `Monthly Budget`,
-        message: `${cat.name} › ${sub.name}`,
-        input: { type: "number", inputMode: "decimal", step: "0.01", value: sub.budget || 0, placeholder: "0.00" },
-        confirmText: "Save"
+    // 3. STATS & INTERACTIVE INSIGHTS
+    function getLastMonths(ym, count = 6) {
+      const [y, m] = ym.split("-").map(Number);
+      const out = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date(y, m - 1 - i, 1);
+        out.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: d.toLocaleString(undefined, { month: "short" }) });
+      }
+      return out;
+    }
+
+    function renderStats() {
+      const ym = monthPicker.value;
+      const prevYm = getLastMonths(ym, 2)[0].key;
+      const mTx = getMonthlyTx(ym);
+      const pTx = getMonthlyTx(prevYm);
+      let inc = 0, exp = 0, pExp = 0;
+      mTx.forEach(t => { if (t.type === "income") inc += t.amount; if (t.type === "expense") exp += t.amount; });
+      pTx.forEach(t => { if (t.type === "expense") pExp += t.amount; });
+
+      const rate = inc > 0 ? ((inc - exp) / inc) * 100 : 0;
+      document.getElementById("statIncome").textContent = fmt(inc);
+      document.getElementById("statExpense").textContent = fmt(exp);
+      document.getElementById("statSavingsRate").textContent = `${rate.toFixed(1)}%`;
+
+      // Automated insights
+      const insights = [];
+      if (pExp > 0) {
+        const diff = ((exp - pExp) / pExp) * 100;
+        insights.push(diff > 0
+          ? `Spending is <strong>${diff.toFixed(1)}% higher</strong> than ${prevYm} (${fmt(pExp)}).`
+          : `Spending is <strong>${Math.abs(diff).toFixed(1)}% lower</strong> than ${prevYm} (${fmt(pExp)}).`);
+      }
+      const expTx = mTx.filter(t => t.type === "expense");
+      const dowNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+      const dowSums = Array(7).fill(0);
+      expTx.forEach(t => { const d = new Date((t.date || "") + "T00:00:00"); if (!isNaN(d)) dowSums[d.getDay()] += t.amount; });
+      const peakDayIdx = dowSums.indexOf(Math.max(...dowSums));
+      if (dowSums[peakDayIdx] > 0) {
+        insights.push(`Highest spending day: <strong>${dowNames[peakDayIdx]}</strong> (${fmt(dowSums[peakDayIdx])}).`);
+      }
+      const catMap = new Map();
+      expTx.forEach(t => {
+        const c = state.categories.find(x => x.id === t.categoryId)?.name || "Other";
+        catMap.set(c, (catMap.get(c) || 0) + t.amount);
       });
-      if (val === null) return;
-      const num = parseFloat(val);
-      if (isNaN(num) || num < 0) return;
-      sub.budget = num;
-      saveState();
-      renderAll();
+      if (catMap.size) {
+        const [topCat, topVal] = [...catMap.entries()].sort((a, b) => b[1] - a[1])[0];
+        const share = exp > 0 ? ((topVal / exp) * 100).toFixed(0) : 0;
+        insights.push(`Top category is <strong>${escapeHtml(topCat)}</strong> at <strong>${share}%</strong> of monthly expenses.`);
+      }
+      document.getElementById("insightsList").innerHTML = insights.length
+        ? insights.map(txt => `<div class="insight-pill">${txt}</div>`).join("")
+        : `<div class="insight-pill">Log a few transactions to unlock monthly insights.</div>`;
+
+      // 6-month trend
+      const months = getLastMonths(ym, 6).map(mo => {
+        let iSum = 0, eSum = 0;
+        getMonthlyTx(mo.key).forEach(t => { if (t.type === "income") iSum += t.amount; if (t.type === "expense") eSum += t.amount; });
+        return { ...mo, inc: iSum, exp: eSum, net: iSum - eSum };
+      });
+      const maxVal = Math.max(1, ...months.map(x => Math.max(x.inc, x.exp, Math.abs(x.net))));
+      const chartH = 128, baseY = 148, colW = 54, startX = 16;
+      let svg = `<line x1="12" y1="${baseY}" x2="352" y2="${baseY}" stroke="rgba(148,163,184,0.25)" stroke-width="1" />`;
+      const netPts = [];
+      months.forEach((mo, idx) => {
+        const x = startX + idx * colW;
+        const ih = (mo.inc / maxVal) * chartH;
+        const eh = (mo.exp / maxVal) * chartH;
+        svg += `<rect x="${x}" y="${baseY - ih}" width="17" height="${ih}" rx="3" fill="#22c55e" opacity="0.88" />`;
+        svg += `<rect x="${x + 19}" y="${baseY - eh}" width="17" height="${eh}" rx="3" fill="#ef4444" opacity="0.88" />`;
+        const ny = baseY - Math.min(chartH, (Math.max(0, mo.net) / maxVal) * chartH);
+        netPts.push(`${x + 18},${ny}`);
+        svg += `<text x="${x + 18}" y="168" fill="#94a3b8" font-size="10" text-anchor="middle">${mo.label}</text>`;
+      });
+      svg += `<polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${netPts.join(" ")}" />`;
+      netPts.forEach(pt => { const [px, py] = pt.split(","); svg += `<circle cx="${px}" cy="${py}" r="3" fill="#38bdf8" />`; });
+      document.getElementById("trendSvg").innerHTML = svg;
+
+      // Interactive Donut
+      const flowTx = mTx.filter(t => t.type === statsFlow);
+      const totals = new Map();
+      flowTx.forEach(t => {
+        const cat = state.categories.find(c => c.id === t.categoryId);
+        const sub = cat?.subs.find(s => s.id === t.subCategoryId);
+        const key = breakdownMode === "category"
+          ? (cat?.name || "Uncategorized")
+          : (sub ? `${cat?.name ? cat.name + " › " : ""}${sub.name}` : (cat?.name || "Uncategorized"));
+        totals.set(key, (totals.get(key) || 0) + t.amount);
+      });
+      const entries = [...totals.entries()].sort((a, b) => b[1] - a[1]);
+      const flowTotal = entries.reduce((s, [, v]) => s + v, 0);
+      const activeEntry = selectedSliceKey ? entries.find(([k]) => k === selectedSliceKey) : null;
+
+      const cx = 68, cy = 68, r = 50, circ = 2 * Math.PI * r;
+      let offset = 0;
+      let donutHtml = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="16" />`;
+      if (flowTotal > 0) {
+        donutHtml = "";
+        entries.slice(0, 8).forEach(([label, val], i) => {
+          const len = (val / flowTotal) * circ;
+          const color = PALETTE[i % PALETTE.length];
+          const isSel = !activeEntry || activeEntry[0] === label;
+          donutHtml += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" opacity="${isSel ? 1 : 0.25}" stroke-width="${isSel && activeEntry ? 19 : 16}" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer;" onclick="toggleSlice('${label.replace(/'/g,"\\'")}')"/>`;
+          offset += len;
+        });
+      }
+      const centerTitle = activeEntry ? activeEntry[0].slice(0, 12) : (statsFlow === "expense" ? "Spent" : "Income");
+      const centerVal = activeEntry ? fmt(activeEntry[1]) : fmt(flowTotal);
+      donutHtml += `<text x="${cx}" y="${cy - 3}" fill="currentColor" font-size="10" font-weight="700" text-anchor="middle">${escapeHtml(centerTitle)}</text>
+        <text x="${cx}" y="${cy + 13}" fill="#94a3b8" font-size="9" text-anchor="middle">${escapeHtml(centerVal)}</text>`;
+      document.getElementById("donutSvg").innerHTML = donutHtml;
+
+      document.getElementById("donutLegend").innerHTML = entries.length
+        ? entries.slice(0, 8).map(([label, val], i) => {
+            const pct = flowTotal > 0 ? ((val / flowTotal) * 100).toFixed(0) : 0;
+            const sel = activeEntry && activeEntry[0] === label ? "selected" : "";
+            return `<div class="legend-row ${sel}" onclick="toggleSlice('${label.replace(/'/g,"\\'")}')">
+              <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+                <span class="dot" style="background:${PALETTE[i % PALETTE.length]};"></span>
+                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(label)}</span>
+              </div>
+              <span style="font-weight:600; white-space:nowrap;">${pct}% · ${fmt(val)}</span>
+            </div>`;
+          }).join("")
+        : `<div class="item-sub">No ${statsFlow} logged this month.</div>`;
+
+      // Day of week
+      const dowShort = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const dowMax = Math.max(1, ...dowSums);
+      document.getElementById("dowChart").innerHTML = dowShort.map((name, idx) => {
+        const pct = (dowSums[idx] / dowMax) * 100;
+        return `<div style="margin-bottom:8px;">
+          <div class="row" style="font-size:12px;">
+            <span style="color:var(--muted);">${name}</span>
+            <span style="text-align:right; font-weight:600;">${fmt(dowSums[idx])}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--accent);"></div></div>
+        </div>`;
+      }).join("");
+
+      // Top expenses
+      const top = [...expTx].sort((a, b) => b.amount - a.amount).slice(0, 5);
+      document.getElementById("topExpensesList").innerHTML = top.length
+        ? top.map(t => {
+            const cat = state.categories.find(c => c.id === t.categoryId);
+            const sub = cat?.subs.find(s => s.id === t.subCategoryId);
+            const label = sub ? `${cat.name} › ${sub.name}` : (cat?.name || "Expense");
+            return `<div class="list-item">
+              <div>
+                <div class="item-title">${escapeHtml(label)}</div>
+                <div class="item-sub">${t.date}${t.note ? " • " + escapeHtml(t.note) : ""}</div>
+              </div>
+              <div class="exp" style="font-weight:700;">-${fmt(t.amount)}</div>
+            </div>`;
+          }).join("")
+        : `<div class="item-sub">No expenses in ${ym}.</div>`;
+    }
+
+    window.toggleSlice = (key) => {
+      selectedSliceKey = selectedSliceKey === key ? null : key;
+      renderStats();
     };
 
-    function renderCatManager() {
+    // 4. SETTINGS MANAGEMENT
+    function renderSettings() {
+      // Accounts manager
+      const accWrap = document.getElementById("settingsAccountList");
+      accWrap.innerHTML = state.accounts.map(acc => {
+        const t = inferAccType(acc);
+        return `<div class="list-item">
+          <div>
+            <div class="item-title">${escapeHtml(acc.name)} <span class="badge">${ACCOUNT_TYPE_LABELS[t]}</span></div>
+            <div class="item-sub">Opening: ${fmt(acc.opening || 0)}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-secondary btn-sm" onclick="editAccType('${acc.id}')">Type</button>
+            <button class="btn-danger btn-sm" onclick="deleteAcc('${acc.id}')">Del</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      // Category manager
       const parentSel = document.getElementById("newSubParent");
       const prevP = parentSel.value;
       parentSel.innerHTML = "";
       state.categories.forEach(c => parentSel.add(new Option(`${c.name} (${c.type})`, c.id)));
       if (state.categories.some(c => c.id === prevP)) parentSel.value = prevP;
 
-      const wrap = document.getElementById("catManagerList");
-      wrap.innerHTML = state.categories.map(cat => {
-        const subsHtml = cat.subs.map(sub => {
-          return `<div class="sub-card">
-            <div class="row" style="justify-content:space-between; align-items:center;">
-              <div>
-                <div class="item-title">${escapeHtml(sub.name)}</div>
-                <div class="item-sub">${cat.type === "expense" ? `Budget: ${fmt(sub.budget || 0)}` : "Income sub-category"}</div>
-              </div>
-              <div style="display:flex; gap:5px; flex:0;">
-                <button class="btn-secondary btn-sm" onclick="renameSub('${cat.id}','${sub.id}')">Rename</button>
-                <button class="btn-secondary btn-sm" onclick="moveSub('${cat.id}','${sub.id}')">Move</button>
-                <button class="btn-danger btn-sm" onclick="deleteSub('${cat.id}','${sub.id}')">Del</button>
-              </div>
+      document.getElementById("catManagerList").innerHTML = state.categories.map(cat => {
+        const subsHtml = cat.subs.map(sub => `<div class="sub-card">
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <div>
+              <div class="item-title">${escapeHtml(sub.name)}</div>
+              <div class="item-sub">${cat.type === "expense" ? `Budget: ${fmt(sub.budget || 0)}` : "Income sub-category"}</div>
             </div>
-          </div>`;
-        }).join("");
+            <div style="display:flex; gap:4px; flex:0;">
+              ${cat.type === "expense" ? `<button class="btn-secondary btn-sm" onclick="editSubBudget('${cat.id}','${sub.id}')">Budget</button>` : ""}
+              <button class="btn-secondary btn-sm" onclick="renameSub('${cat.id}','${sub.id}')">Rename</button>
+              <button class="btn-secondary btn-sm" onclick="moveSub('${cat.id}','${sub.id}')">Move</button>
+              <button class="btn-danger btn-sm" onclick="deleteSub('${cat.id}','${sub.id}')">Del</button>
+            </div>
+          </div>
+        </div>`).join("");
         return `<div class="card">
           <div class="cat-header">
-            <div>
-              <span class="item-title" style="font-size:16px;">${escapeHtml(cat.name)}</span>
-              <span class="badge" style="margin-left:6px;">${cat.type}</span>
-            </div>
+            <div><span class="item-title" style="font-size:16px;">${escapeHtml(cat.name)}</span> <span class="badge">${cat.type}</span></div>
             <div style="display:flex; gap:5px;">
               <button class="btn-secondary btn-sm" onclick="renameCat('${cat.id}')">Rename</button>
               <button class="btn-danger btn-sm" onclick="deleteCat('${cat.id}')">Del</button>
@@ -806,16 +1240,44 @@
       }).join("");
     }
 
+    document.getElementById("addAccBtn").addEventListener("click", () => {
+      const name = document.getElementById("newAccName").value.trim();
+      const type = document.getElementById("newAccType").value;
+      const opening = parseFloat(document.getElementById("newAccBal").value) || 0;
+      if (!name) return;
+      state.accounts.push({ id: uid(), name, type, opening });
+      document.getElementById("newAccName").value = "";
+      document.getElementById("newAccBal").value = "";
+      saveState(); renderAll();
+    });
+    window.editAccType = async (id) => {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      const next = await openModal({
+        title: `Account Type: ${acc.name}`,
+        selectOptions: ACCOUNT_ORDER.map(k => ({ label: ACCOUNT_TYPE_LABELS[k], value: k, selected: inferAccType(acc) === k })),
+        confirmText: "Save"
+      });
+      if (!next) return;
+      acc.type = next;
+      saveState(); renderAll();
+    };
+    window.deleteAcc = async (id) => {
+      if (state.accounts.length <= 1) return;
+      const ok = await openModal({ title: "Delete Account", message: "Delete this account?", confirmText: "Delete", danger: true });
+      if (!ok) return;
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      saveState(); renderAll();
+    };
+
     document.getElementById("addCatBtn").addEventListener("click", () => {
       const name = document.getElementById("newCatName").value.trim();
       const type = document.getElementById("newCatType").value;
       if (!name) return;
       state.categories.push({ id: uid(), name, type, subs: [] });
       document.getElementById("newCatName").value = "";
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     });
-
     document.getElementById("addSubBtn").addEventListener("click", () => {
       const catId = document.getElementById("newSubParent").value;
       const name = document.getElementById("newSubName").value.trim();
@@ -825,10 +1287,25 @@
       cat.subs.push({ id: uid(), name, budget: cat.type === "expense" ? budget : 0 });
       document.getElementById("newSubName").value = "";
       document.getElementById("newSubBudget").value = "";
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     });
 
+    window.editSubBudget = async (catId, subId) => {
+      const cat = state.categories.find(c => c.id === catId);
+      const sub = cat?.subs.find(s => s.id === subId);
+      if (!sub) return;
+      const val = await openModal({
+        title: "Monthly Budget",
+        message: `${cat.name} › ${sub.name}`,
+        input: { type: "number", inputMode: "decimal", step: "0.01", value: sub.budget || 0, placeholder: "0.00" },
+        confirmText: "Save"
+      });
+      if (val === null) return;
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      sub.budget = num;
+      saveState(); renderAll();
+    };
     window.renameCat = async (id) => {
       const c = state.categories.find(x => x.id === id);
       const n = await openModal({ title: "Rename Category", input: { value: c.name }, confirmText: "Save" });
@@ -838,8 +1315,7 @@
       const ok = await openModal({ title: "Delete Category", message: "Delete this category and its sub-categories?", confirmText: "Delete", danger: true });
       if (!ok) return;
       state.categories = state.categories.filter(x => x.id !== id);
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     };
     window.renameSub = async (catId, subId) => {
       const c = state.categories.find(x => x.id === catId);
@@ -866,64 +1342,18 @@
       if (!toCat) return;
       fromCat.subs = fromCat.subs.filter(s => s.id !== subId);
       toCat.subs.push(subObj);
-      state.transactions.forEach(t => {
-        if (t.subCategoryId === subId) t.categoryId = toCat.id;
-      });
-      saveState();
-      renderAll();
+      state.transactions.forEach(t => { if (t.subCategoryId === subId) t.categoryId = toCat.id; });
+      saveState(); renderAll();
     };
     window.deleteSub = async (catId, subId) => {
       const ok = await openModal({ title: "Delete Sub-Category", message: "Remove this sub-category?", confirmText: "Delete", danger: true });
       if (!ok) return;
       const c = state.categories.find(x => x.id === catId);
       if (c) c.subs = c.subs.filter(s => s.id !== subId);
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     };
 
-    function renderAccounts() {
-      const wrap = document.getElementById("accountList");
-      wrap.innerHTML = state.accounts.map(acc => {
-        let bal = Number(acc.opening || 0);
-        state.transactions.forEach(t => {
-          if (t.type === "income" && t.accountId === acc.id) bal += t.amount;
-          if (t.type === "expense" && t.accountId === acc.id) bal -= t.amount;
-          if (t.type === "transfer") {
-            if (t.accountId === acc.id) bal -= t.amount;
-            if (t.toAccountId === acc.id) bal += t.amount;
-          }
-        });
-        return `<div class="list-item">
-          <div>
-            <div class="item-title">${escapeHtml(acc.name)}</div>
-            <div class="item-sub">Opening: ${fmt(acc.opening || 0)}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-weight:700; font-size:15px;">${fmt(bal)}</div>
-            <button class="btn-danger btn-sm" style="margin-top:4px;" onclick="deleteAcc('${acc.id}')">Del</button>
-          </div>
-        </div>`;
-      }).join("");
-    }
-    document.getElementById("addAccBtn").addEventListener("click", () => {
-      const name = document.getElementById("newAccName").value.trim();
-      const opening = parseFloat(document.getElementById("newAccBal").value) || 0;
-      if (!name) return;
-      state.accounts.push({ id: uid(), name, opening });
-      document.getElementById("newAccName").value = "";
-      document.getElementById("newAccBal").value = "";
-      saveState();
-      renderAll();
-    });
-    window.deleteAcc = async (id) => {
-      if (state.accounts.length <= 1) return;
-      const ok = await openModal({ title: "Delete Account", message: "Delete this account?", confirmText: "Delete", danger: true });
-      if (!ok) return;
-      state.accounts = state.accounts.filter(a => a.id !== id);
-      saveState();
-      renderAll();
-    };
-
+    // Backup & Restore
     function download(filename, content, type) {
       const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
@@ -952,10 +1382,11 @@
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed.accounts || !parsed.categories || !parsed.transactions) throw new Error("Invalid backup");
+          if (!parsed.accounts || !parsed.categories || !parsed.transactions) throw new Error("Invalid");
+          parsed.settings = parsed.settings || state.settings;
+          parsed.accounts = parsed.accounts.map(a => ({ ...a, type: inferAccType(a) }));
           state = parsed;
-          saveState();
-          renderAll();
+          saveState(); applyTheme(); renderAll();
           await openModal({ title: "Restored", message: "Backup restored successfully.", confirmText: "OK" });
         } catch (err) {
           await openModal({ title: "Import Failed", message: "Could not read JSON backup file.", confirmText: "OK" });
@@ -968,7 +1399,7 @@
       if (!ok) return;
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
-      renderAll();
+      applyTheme(); renderAll();
     });
 
     function escapeHtml(s) {
@@ -978,11 +1409,13 @@
     function renderAll() {
       populateAccounts();
       populateTxCategories();
-      renderOverview();
-      renderBudgets();
-      renderCatManager();
-      renderAccounts();
+      renderAccountsTab();
+      renderBudgetsOverview();
+      renderStats();
+      renderSettings();
     }
+
+    applyTheme();
     renderAll();
   </script>
 </body>
